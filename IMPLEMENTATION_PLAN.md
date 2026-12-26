@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25. Steps 1 to 5 are built as version 0.3.0 and pass every check; the still picture was approved the same day. The VST3 is in the plugin folder, waiting for Stephen's trial in Cubase. Next is step 6, with the Studio.
+**Status:** approved by Stephen, 2026-12-25. Steps 1 to 5 are built as version 0.3.0; Stephen tried it in Cubase: "Works very well." Step 6: it works with the Studio, and a take-off with its groans is waiting for Stephen's ear (`trial/`, 6 and 7). Then step 7.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
@@ -63,6 +63,8 @@ Checks at every step: engine tests, host tests, window tests, pluginval at stric
 **As built in steps 3 and 4:** the last stroke and eight kept ones, saved in the song exactly. A stroke keeps its presses as differences from the Press knob. Turning over reverses the strings alone; tape, echo and plate follow it as usual, and the last faint 2% of ringing is left out so that keys answer at once. That is worked out beforehand for each string, in the background; in an export the program waits for it instead. Turn Over does not act while drawing. With Vary at 0, two exports are identical and block size changes nothing. The coin's three controls can be automated. Not tested by a person yet: dragging the WAV out of the window, and keys in Cubase.
 
 **As built in step 5:** the open piano is one rendered picture (`art/board.py`, `art/pack.py`), with the coin, its shadow and the switches' other position beside it. A ringing string is blurred from the picture itself, at the size the screen shows. With every string moving, at twice the size, a frame takes about 4 ms.
+
+**Checked in step 6**, with the Studio's own test (`rack_tests real`): loads in a slot, plays from the keyboard, is recorded by a machine, comes back when the project reopens; its WAV goes on the shelf and plays on a machine. Dragging by hand on to the Studio's window is not covered by a test. In the take-off, its six groans in place of the present ones come within 2.5 dB of the effect's octave balance, against 5.2 dB now, and follow its swelling equally well (`trial/compare_takeoff.py`).
 
 **Measured in step 1** (engine against the approved trials): ring 4.4 against 4.6 dB for trial 3, 3.5 against 3.5 for 4, 3.9 against 4.7 for 5. Octave balance within 1 dB up to 3.2 kHz, but 1.3 dB out in one octave of trial 4; within 1 dB above. Cost: under 1% of a core for one string, about 5% with all of them ringing.
 

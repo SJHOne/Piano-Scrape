@@ -1,4 +1,4 @@
-// The plugin's own code, scraped with pretend mouse events. Usage: plugin_tests [picture file.png [scale [other]]]
+// The plugin's own code, scraped with pretend mouse events. Usage: plugin_tests [picture file.png [scale [other]]], or plugin_tests wav file.wav
 #include "../plugin/Editor.h"
 #include <cstdio>
 using namespace juce;
@@ -24,6 +24,7 @@ static float peak (const std::vector<float>& y, size_t from = 0) { float m = 0; 
 int main (int argc, char** argv)
 {
     ScopedJuceInitialiser_GUI init;
+    if (argc > 2 && String (argv[1]) == "wav") { Rig r; return r.p.writeWav (File::getCurrentWorkingDirectory().getChildFile (String::fromUTF8 (argv[2]))) ? 0 : 1; }
     if (argc > 2)
     {
         Rig r; if (argc > 3) { const double s = String (argv[3]).getDoubleValue(); r.e->setSize (roundToInt (ScrapeEditor::width * s), roundToInt (ScrapeEditor::height * s)); }
