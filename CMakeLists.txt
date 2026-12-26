@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PianoScrape VERSION 0.3.0 LANGUAGES C CXX)
+project(PianoScrape VERSION 0.4.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -52,6 +52,11 @@ if(SCRAPE_BUILD_PLUGIN)
   target_link_libraries(PianoScrape
     PRIVATE scrape_dsp artwork juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+
+  # The manual goes with each, for the Help button.
+  set(SCRAPE_MANUAL "${CMAKE_CURRENT_SOURCE_DIR}/manual/Piano Scrape Manual.pdf")
+  add_custom_command(TARGET PianoScrape_VST3 POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SCRAPE_MANUAL}" "$<TARGET_FILE_DIR:PianoScrape_VST3>/../Resources/Piano Scrape Manual.pdf" VERBATIM)
+  add_custom_command(TARGET PianoScrape_Standalone POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SCRAPE_MANUAL}" "$<TARGET_FILE_DIR:PianoScrape_Standalone>" VERBATIM)
 
   # The plugin's own code: saving, presets, and scraping with pretend mouse events.
   juce_add_console_app(plugin_tests PRODUCT_NAME "plugin_tests")

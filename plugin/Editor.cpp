@@ -121,6 +121,39 @@ void ScrapeEditor::timerCallback()
     repaint (0, 0, getWidth(), getHeight() * 44 / height); const int now = processor.changes * 16 + processor.chosen(); if (now != seen) { seen = now; for (auto* t : tiles) t->repaint(); }
 }
 
+void Tag::paintButton (Graphics& g, bool over, bool down)
+{
+    const auto r = getLocalBounds().toFloat().reduced (1); g.setColour (paper ? Colour (over ? 0xffd9c9a0 : 0xffe6dcc2) : Colours::black.withAlpha (over ? 0.2f : 0.45f)); g.fillRoundedRectangle (r, 4); g.setColour (paper ? red : art::gilt.withAlpha (over ? 1.0f : 0.75f)); g.drawRoundedRectangle (r, 4, hasKeyboardFocus (true) ? 2.0f : 1.0f);
+    g.setFont (art::face (12)); const auto t = r.translated (0, down ? 1.0f : 0.0f); if (paper) { g.setColour (art::ink); g.drawText (getButtonText(), t, Justification::centred); } else art::gold (g, getButtonText(), t, Justification::centred);
+}
+
+const char* const About::quote = "\xe2\x80\x9cThere arose a sound as though the very fabric of existence were being rent asunder \xe2\x80\x94 which, as it happened, was precisely what was occurring.\xe2\x80\x9d";
+About::About() { setTitle ("About Piano Scrape"); setDescription ("Dedicated to Brian Hodgson. " + String::fromUTF8 (quote)); setWantsKeyboardFocus (true); setFocusContainerType (FocusContainerType::keyboardFocusContainer); addAndMakeVisible (done); done.onClick = [this] { close(); }; }
+void About::show() { setVisible (true); toFront (false); if (isShowing()) done.grabKeyboardFocus(); }
+bool About::keyPressed (const KeyPress& k) { if (k == KeyPress::escapeKey) close(); return true; }
+void About::resized() { done.setBounds (card().toNearestInt().removeFromBottom (92).withSizeKeepingCentre (96, 28)); }
+void About::paint (Graphics& g)
+{
+    g.fillAll (Colours::black.withAlpha (0.62f)); auto r = card(); for (int k = 6; k > 0; --k) { g.setColour (Colours::black.withAlpha (0.1f)); g.fillRoundedRectangle (r.translated (0, 1.5f * (float) k).expanded ((float) k), 5); }
+    g.setColour (Colour (0xfff6ecd2)); g.fillRoundedRectangle (r, 3); g.setColour (red); g.drawRect (r.reduced (10), 1.5f); g.drawRect (r.reduced (14), 0.6f);
+    r = r.reduced (56, 30); auto line = [&] (const String& t, float high, Font f, Colour c) { g.setFont (f); g.setColour (c); g.drawFittedText (t, r.removeFromTop (high).toNearestInt(), Justification::centred, 5, 1.0f); };
+    line ("Piano Scrape", 40, art::face (27, true), art::ink); line ("Version " JucePlugin_VersionString, 20, art::face (11.5f), pencil); r.removeFromTop (18);
+    line ("Dedicated to", 20, art::face (13, false, true), pencil); line ("Brian Hodgson", 34, art::face (22, true), red); r.removeFromTop (12);
+    { const auto whole = r; r = r.reduced (36, 0); line (String::fromUTF8 (quote), 84, art::face (15.5f, false, true), art::ink); r = whole.withTop (r.getY() + 10); }
+    line (String::fromUTF8 ("Copyright \xc2\xa9 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3. An independent project, not made or endorsed by the BBC."), 48, art::face (10.5f), pencil);
+}
+
+File ScrapeEditor::manualFor (const File& program)
+{
+    const String name ("Piano Scrape Manual.pdf"); for (auto& f : { program.getSiblingFile (name), program.getParentDirectory().getSiblingFile ("Resources").getChildFile (name) }) if (f.existsAsFile()) return f;
+    return {};
+}
+void ScrapeEditor::openManual()
+{
+    const auto f = manualFor (File::getSpecialLocation (File::currentExecutableFile));
+    if (f == File() || ! f.startAsProcess()) AlertWindow::showMessageBoxAsync (MessageBoxIconType::InfoIcon, "Piano Scrape", "The manual could not be opened. It is \"Piano Scrape Manual.pdf\", which came with the plugin.");
+}
+
 ScrapeEditor::ScrapeEditor (ScrapeProcessor& p) : AudioProcessorEditor (p), processor (p), board (p, backdrop)
 {
     setLookAndFeel (&style); addAndMakeVisible (content); content.setInterceptsMouseClicks (false, true); content.addAndMakeVisible (board); board.setBounds (0, 44, width, 510);
@@ -140,13 +173,15 @@ ScrapeEditor::ScrapeEditor (ScrapeProcessor& p) : AudioProcessorEditor (p), proc
     }
     const K ts[] = { { "tape", "Tape", "", "Tape recorded too loud: squashes and softens" }, { "tone", "Tone", "", "The balance of the finished groans" }, { "echo", "Echo", "", "Repeats off tape" }, { "plate", "Plate", "", "A metal plate, as a room" } }; int i = 0;
     for (auto& t : ts) { auto* b = toggles.add (new ToggleButton (t.name)); b->setTooltip (t.help); content.addAndMakeVisible (b); b->setBounds (690 + 120 * (i % 2), 680 + 40 * (i / 2), 110, 40); toggleLinks.add (new AudioProcessorValueTreeState::ButtonAttachment (p.state, t.id, *b)); ++i; }
+    content.addAndMakeVisible (help); help.setBounds (802, 9, 48, 25); help.setTooltip ("Opens the manual, a PDF"); help.onClick = [this] { openManual(); };
+    content.addAndMakeVisible (about); about.setBounds (856, 9, 52, 25); about.setTooltip ("What this is, and whom it is for"); about.onClick = [this] { card.show(); }; content.addChildComponent (card); card.setBounds (0, 0, width, height);
     setResizable (true, true); getConstrainer()->setFixedAspectRatio ((double) width / height); setResizeLimits (width * 2 / 3, height * 2 / 3, width * 2, height * 2); setSize (width, height); startTimerHz (20);
 }
 void ScrapeEditor::paint (Graphics& g)
 {
     backdrop.fit (g); g.addTransform (AffineTransform::scale ((float) getWidth() / width)); g.setImageResamplingQuality (Graphics::mediumResamplingQuality); backdrop.draw (g, backdrop.image, 0);
     g.setFont (art::face (21, true)); art::gold (g, "Piano Scrape", { 34, 6, 152, 30 }, Justification::centredLeft);
-    g.setFont (art::face (12, false, true)); const float turns = processor.turns; art::gold (g, turns > 20 ? String (roundToInt (turns / 10) * 10) + " turns of copper a second" : "Hold the mouse button and draw the coin along a string, or across them", { 440, 7, 470, 28 }, Justification::centredLeft);
+    g.setFont (art::face (12, false, true)); const float turns = processor.turns; art::gold (g, turns > 20 ? String (roundToInt (turns / 10) * 10) + " turns of copper a second" : "Hold the mouse button and draw along a string, or across them", { 440, 7, 356, 28 }, Justification::centredLeft);
     const float db = Decibels::gainToDecibels (processor.level.load(), -50.0f); g.setColour (db > -3 ? Colour (0xffe04a30) : Colour (0xffe2a03c)); g.fillRoundedRectangle (922.0f, 19.0f, 136 * jlimit (0.0f, 1.0f, (db + 50) / 50), 5.0f, 2);
     g.setFont (art::face (13.5f)); for (int k = 0; k < knobs.size(); ++k) { auto* s = knobs[k]; art::gold (g, s->getTitle(), { (float) s->getX(), 651, 110, 20 }, Justification::centred); }
 }

@@ -54,6 +54,32 @@ public:
 private: bool dragging = false;
 };
 
+/** A small brass-edged button. */
+class Tag : public juce::Button
+{
+public:
+    explicit Tag (const juce::String& t, bool onPaper = false) : juce::Button (t), paper (onPaper) { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
+    void paintButton (juce::Graphics&, bool, bool) override;
+private: const bool paper;
+};
+
+/** What this is and whom it is for, on a card over the window. Everything behind waits until it is closed. */
+class About : public juce::Component
+{
+public:
+    About();
+    void show();
+    void close() { setVisible (false); }
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    void mouseDown (const juce::MouseEvent& e) override { if (! card().contains (e.position)) close(); }
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override {}
+    bool keyPressed (const juce::KeyPress&) override;
+    Tag done { "Close", true };
+    static const char* const quote;
+private: juce::Rectangle<float> card() const { return getLocalBounds().toFloat().withSizeKeepingCentre (600, 430); }
+};
+
 class ScrapeEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
@@ -62,9 +88,13 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
     static constexpr int width = 1100, height = 790;
+    /** The PDF: inside the plugin's own folder, or beside the program that runs alone. A program is given to test this. */
+    static juce::File manualFor (const juce::File& program);
+    Tag help { "Help" }, about { "About" }; About card;
 private:
     void timerCallback() override;
     void save();
+    void openManual();
     juce::File inDocuments() const;
     ScrapeProcessor& processor; art::Look style; art::Backdrop backdrop; juce::Component content; Board board; juce::ComboBox presets; juce::OwnedArray<Tile> tiles; juce::TextButton again { "Play again" }, over { "Turn over" }, saver { "Save as WAV..." }; Handle handle; std::unique_ptr<juce::FileChooser> chooser; int seen = -1; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> overLink;
     juce::OwnedArray<juce::Slider> knobs; juce::OwnedArray<juce::ToggleButton> toggles;
