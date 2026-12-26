@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25. Steps 1 to 4 are built as version 0.2.0 and pass every check. Stephen tried steps 1 and 2: "that sounds really good. please continue". Next is step 5, which begins with a still picture for approval.
+**Status:** approved by Stephen, 2026-12-25. Steps 1 to 4 are built as version 0.2.0 and pass every check. Stephen tried steps 1 and 2: "that sounds really good. please continue". Step 5: the still picture, `art/mockup.png`, is waiting for approval.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
