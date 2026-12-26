@@ -48,7 +48,7 @@ def coin(i, along, mat):
     for b in beads: b.parent = o
     o.rotation_euler = (math.radians(8), math.radians(-42), math.radians(3)); o.location = at(x0 + (x1 - x0) * along, (y0 + y1) / 2 - 8, .40); return o
 
-def board(with_coin=True, samples=160):
+def board(with_coin=True, samples=160, on=True):
     reset(W / 100, H / 100, W * 2, samples); rnd = random.Random(1963)
     spruce = worn(wood("spruce", (.075, .034, .012), (.15, .073, .027), (.25, 7), 0), .2, .8, .6); case = wood("case", (.022, .0055, .002), (.095, .024, .008), (.3, 4.5), .12)
     iron = cast(worn(material("iron", (.30, .165, .045), .46, .72), .25, 1.3, .42)); rib = cast(worn(material("rib", (.36, .205, .06), .38, .75), .2, 1.6, .7))
@@ -74,8 +74,8 @@ def board(with_coin=True, samples=160):
     flat("cloth", [[(X(x), Y(y)) for x, y in [beside(k / 4, 33) for k in range(-1, 78)] + [beside(k / 4, 44) for k in range(77, -2, -1)]]], -.035, .05, .012, felt); block((.13, 4.5, .06), at(73, 303, -.025), felt, .02)
     block((.09, 4.55, .10), at(90, 303, .0), brass, .03)
     for i in range(STRINGS):
-        x0, y0, x1, y1 = ends(i); r = .066 - .030 * i / (STRINGS - 1); z = .05 + r * .4; px = 50 if i % 2 else 31; core = .0125 - .003 * i / 19; slope = (y1 - y0) / (x1 - x0); on = lambda x: y0 + slope * (x - x0)
-        tube("copper", [at(x0 + 4, on(x0 + 4), z), at(x1 - 15, on(x1 - 15), z)], r, copper, 16, turn(i))
+        x0, y0, x1, y1 = ends(i); r = .066 - .030 * i / (STRINGS - 1); z = .05 + r * .4; px = 50 if i % 2 else 31; core = .0125 - .003 * i / 19; slope = (y1 - y0) / (x1 - x0); height = lambda x: y0 + slope * (x - x0)
+        tube("copper", [at(x0 + 4, height(x0 + 4), z), at(x1 - 15, height(x1 - 15), z)], r, copper, 16, turn(i))
         tube("core", [at(px + 2, y0 + 5.2, .05), at(x0 - 6, y0, z), at(x0, y0, z), at(x1, y1, z - .01), at(x1 + 8, y1 + 1.5, .01), at(x1 + 52, y1 + 1.5, .01)], core, steel)
         # Round the hitch pin and wound back on itself.
         h = (x1 + 55, y1 + 1.5); pin(.026, .13, steel, at(*h, -.06)); tube("loop", [(X(h[0]) + .042 * math.cos(q), Y(h[1]) + .042 * math.sin(q), .012) for q in np.linspace(-2.6, 2.6, 24)] + [at(h[0] - 9, h[1], .012)], core, steel)
@@ -96,9 +96,14 @@ def board(with_coin=True, samples=160):
     for x, y, w in ((706, 568, 116), (706, 605, 116), (836, 605, 240)): flat("key", [box(x, y, w, 30, 3)], F + .045, .09, .018, ivory)
     for i in range(6): x = 65 + 125 * i if i < 5 else 995; frame(x - 38, 760, 76, 16, 3, 2)
     for i in range(4):
-        x, y = 706 + 120 * (i % 2), 700 + 40 * (i // 2); lathe("nut", [(.125, F, 0), (.125, F + .02, 0), (.09, F + .03, 0), (.085, F + .07, 0), (.05, F + .075, 0)], brass, at(x, y), 6 * 16); o = lathe("lever", [(.026, 0, 0), (.044, .27, 0), (.036, .30, 0), (.004, .31, 0)], steel, at(x, y, F + .04), 32); o.rotation_euler = (math.radians(-38), 0, 0)
+        x, y = 706 + 120 * (i % 2), 700 + 40 * (i // 2); lathe("nut", [(.125, F, 0), (.125, F + .02, 0), (.09, F + .03, 0), (.085, F + .07, 0), (.05, F + .075, 0)], brass, at(x, y), 6 * 16); o = lathe("lever", [(.026, 0, 0), (.044, .27, 0), (.036, .30, 0), (.004, .31, 0)], steel, at(x, y, F + .04), 32); o.rotation_euler = (math.radians(-28 if on else 28), 0, 0)
     for x, y in ((14, 20), (1086, 20), (14, 572), (1086, 572), (14, 778), (1086, 778)):
         lathe("cup", [(.075, F - .001, 0), (.07, F + .012, 0), (.055, F + .008, 0), (.05, F + .02, 0), (.004, F + .026, 0)], brass, at(x, y), 48); o = block((.09, .016, .012), at(x, y, F + .024), slot, .002); o.rotation_euler.z = rnd.uniform(0, 3)
 
 if __name__ == "__main__":
-    board(True, 96); shoot("with_coin", True); board(False, 96); shoot("board", True)
+    board(False, 160); shoot("board", True); board(False, 160, False); shoot("off", True)
+    reset(1, 1, 300, 256); coin(0, 0, worn(material("penny", (.58, .27, .13), .33, 1), .25, 5, .5))
+    for o in bpy.data.objects:
+        if o.name.startswith("coin"): o.location = (0, 0, 0)
+    shoot("coin", True)
+    if "still" in sys.argv: board(True, 96); shoot("with_coin", True)          # for mockup.py

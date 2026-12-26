@@ -1,11 +1,12 @@
 #pragma once
 #include "Processor.h"
+#include "Art.h"
 
-/** The strings. Plain drawing for now: the feel comes first. */
+/** The strings. Those that sound are blurred from the picture itself. */
 class Board : public juce::Component, public juce::SettableTooltipClient, private juce::Timer
 {
 public:
-    explicit Board (ScrapeProcessor&);
+    Board (ScrapeProcessor&, art::Backdrop&);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -15,10 +16,12 @@ public:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
     /** The ends of a string, and the string nearest to a height: the lowest is at the foot. */
     juce::Line<float> string (int) const;
-    static constexpr float firstY = 470, gap = 22, left = 60;
+    static constexpr float firstY = 470, gap = 22, left = 96, reach = 905, top = 44;
     /** Looks at what is ringing. */
     void timerCallback() override;
 private:
+    void blurred (int i, float much);
+    art::Backdrop& backdrop; juce::Image live; float liveScale = 0; std::array<float, scrape::strings> shown {};
     void send (const juce::MouseEvent&, bool down);
     ScrapeProcessor& processor; juce::Point<float> pointer { -100, -100 }; bool down = false; int groove = 7, seen = 0, idle = 0; float extra = 0;
     std::array<float, scrape::strings> moving {};
@@ -63,8 +66,8 @@ private:
     void timerCallback() override;
     void save();
     juce::File inDocuments() const;
-    ScrapeProcessor& processor; juce::LookAndFeel_V4 style; juce::Component content; Board board; juce::ComboBox presets; juce::OwnedArray<Tile> tiles; juce::TextButton again { "Play again" }, over { "Turn over" }, saver { "Save as WAV..." }; Handle handle; std::unique_ptr<juce::FileChooser> chooser; int seen = -1; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> overLink;
-    juce::OwnedArray<juce::Slider> knobs; juce::OwnedArray<juce::Label> names; juce::OwnedArray<juce::ToggleButton> toggles;
+    ScrapeProcessor& processor; art::Look style; art::Backdrop backdrop; juce::Component content; Board board; juce::ComboBox presets; juce::OwnedArray<Tile> tiles; juce::TextButton again { "Play again" }, over { "Turn over" }, saver { "Save as WAV..." }; Handle handle; std::unique_ptr<juce::FileChooser> chooser; int seen = -1; std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> overLink;
+    juce::OwnedArray<juce::Slider> knobs; juce::OwnedArray<juce::ToggleButton> toggles;
     juce::OwnedArray<juce::AudioProcessorValueTreeState::SliderAttachment> knobLinks; juce::OwnedArray<juce::AudioProcessorValueTreeState::ButtonAttachment> toggleLinks;
     juce::TooltipWindow tips { this, 700 };
 };

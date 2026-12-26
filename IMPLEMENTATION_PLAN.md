@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25. Steps 1 to 4 are built as version 0.2.0 and pass every check. Stephen tried steps 1 and 2: "that sounds really good. please continue". Step 5: the still picture, `art/mockup.png`, is waiting for approval.
+**Status:** approved by Stephen, 2026-12-25. Steps 1 to 5 are built as version 0.3.0 and pass every check; the still picture was approved the same day. The VST3 is in the plugin folder, waiting for Stephen's trial in Cubase. Next is step 6, with the Studio.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
@@ -61,6 +61,8 @@ Each is finished and checked before the next.
 Checks at every step: engine tests, host tests, window tests, pluginval at strictness 10, processor cost measured.
 
 **As built in steps 3 and 4:** the last stroke and eight kept ones, saved in the song exactly. A stroke keeps its presses as differences from the Press knob. Turning over reverses the strings alone; tape, echo and plate follow it as usual, and the last faint 2% of ringing is left out so that keys answer at once. That is worked out beforehand for each string, in the background; in an export the program waits for it instead. Turn Over does not act while drawing. With Vary at 0, two exports are identical and block size changes nothing. The coin's three controls can be automated. Not tested by a person yet: dragging the WAV out of the window, and keys in Cubase.
+
+**As built in step 5:** the open piano is one rendered picture (`art/board.py`, `art/pack.py`), with the coin, its shadow and the switches' other position beside it. A ringing string is blurred from the picture itself, at the size the screen shows. With every string moving, at twice the size, a frame takes about 4 ms.
 
 **Measured in step 1** (engine against the approved trials): ring 4.4 against 4.6 dB for trial 3, 3.5 against 3.5 for 4, 3.9 against 4.7 for 5. Octave balance within 1 dB up to 3.2 kHz, but 1.3 dB out in one octave of trial 4; within 1 dB above. Cost: under 1% of a core for one string, about 5% with all of them ringing.
 

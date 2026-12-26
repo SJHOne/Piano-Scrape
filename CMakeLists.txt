@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PianoScrape VERSION 0.2.0 LANGUAGES C CXX)
+project(PianoScrape VERSION 0.3.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -30,6 +30,10 @@ if(SCRAPE_BUILD_PLUGIN)
     GIT_SHALLOW ON)
   FetchContent_MakeAvailable(JUCE)
 
+  # Rendered artwork, made by art/board.py and art/pack.py.
+  file(GLOB SCRAPE_IMAGES CONFIGURE_DEPENDS art/images/*)
+  juce_add_binary_data(artwork HEADER_NAME ArtData.h NAMESPACE artdata SOURCES ${SCRAPE_IMAGES})
+
   # The codes identify the plugin inside saved songs. Never change them.
   juce_add_plugin(PianoScrape
     PRODUCT_NAME "Piano Scrape"
@@ -46,13 +50,13 @@ if(SCRAPE_BUILD_PLUGIN)
   target_compile_definitions(PianoScrape PUBLIC
     JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
   target_link_libraries(PianoScrape
-    PRIVATE scrape_dsp juce::juce_audio_utils
+    PRIVATE scrape_dsp artwork juce::juce_audio_utils
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
   # The plugin's own code: saving, presets, and scraping with pretend mouse events.
   juce_add_console_app(plugin_tests PRODUCT_NAME "plugin_tests")
   target_sources(plugin_tests PRIVATE tests/plugin_tests.cpp)
-  target_link_libraries(plugin_tests PRIVATE PianoScrape scrape_dsp juce::juce_audio_utils)
+  target_link_libraries(plugin_tests PRIVATE PianoScrape scrape_dsp artwork juce::juce_audio_utils)
   add_test(NAME plugin COMMAND plugin_tests)
 
   # Loads the built VST3 as a DAW would.

@@ -1,4 +1,4 @@
-// The plugin's own code, scraped with pretend mouse events. Usage: plugin_tests [picture file.png [scale]]
+// The plugin's own code, scraped with pretend mouse events. Usage: plugin_tests [picture file.png [scale [other]]]
 #include "../plugin/Editor.h"
 #include <cstdio>
 using namespace juce;
@@ -28,6 +28,7 @@ int main (int argc, char** argv)
     {
         Rig r; if (argc > 3) { const double s = String (argv[3]).getDoubleValue(); r.e->setSize (roundToInt (ScrapeEditor::width * s), roundToInt (ScrapeEditor::height * s)); }
         r.draw (r.board->string (4).getPointAlongLineProportionally (0.4f), r.board->string (9).getPointAlongLineProportionally (0.6f), 0.4, false); r.board->timerCallback();
+        if (argc > 4) { for (auto* id : { "tone", "plate" }) r.p.state.getParameter (id)->setValueNotifyingHost (0); r.p.state.getParameter ("over")->setValueNotifyingHost (1); r.p.state.getParameter ("stroke")->setValueNotifyingHost (0.25f); }       // the other way for the switches
         File f (File::getCurrentWorkingDirectory().getChildFile (String::fromUTF8 (argv[2]))); f.deleteFile(); FileOutputStream out (f); PNGImageFormat().writeImageToStream (r.e->createComponentSnapshot (r.e->getLocalBounds()), out); return 0;
     }
     Rig r; auto place = [&] (int s, float t) { return r.board->string (s).getPointAlongLineProportionally (t); };
@@ -67,6 +68,15 @@ int main (int argc, char** argv)
         Rig a; set (a.p, "coinstring", 6); set (a.p, "coindown", 1); std::vector<float> y; for (int i = 0; i < 225; ++i) { set (a.p, "coinplace", 0.15f + 0.5f * (0.5f - 0.5f * std::cos ((float) i / 225 * MathConstants<float>::pi))); const auto part = a.run (256.0 / 48000); y.insert (y.end(), part.begin(), part.end()); } check (peak (y) > 0.1f, "automation scrapes, peak " + String (peak (y), 2));
         MemoryBlock m; a.p.getStateInformation (m); set (a.p, "coindown", 0); a.run (8); check (peak (a.run (0.3)) < 1e-3f, "and lifts the coin"); Rig b; b.p.setStateInformation (m.getData(), (int) m.getSize()); check (b.p.state.getRawParameterValue ("coindown")->load() == 0, "a song saved in the middle of it opens with the coin up");
         struct Seen : AudioProcessorParameter::Listener { int moves = 0, starts = 0, ends = 0; void parameterValueChanged (int, float) override { ++moves; } void parameterGestureChanged (int, bool s) override { s ? ++starts : ++ends; } } seen; auto* c = b.p.state.getParameter ("coinplace"); c->addListener (&seen); b.draw (place (5, 0.2f), place (5, 0.6f), 0.5); c->removeListener (&seen); check (seen.moves > 40 && seen.starts == 1 && seen.ends == 1, "drawing writes automation, moves " + String (seen.moves));
+    }
+    {   // Each switch is seen to be on or off.
+        Rig a; auto* q = a.p.state.getParameter ("plate"); const juce::Rectangle<int> there (810, 679, 32, 80); auto look = [&] { return a.e->createComponentSnapshot (there); }; const auto on = look(); q->setValueNotifyingHost (0); const auto off = look(); double d = 0; for (int y = 0; y < 80; ++y) for (int x = 0; x < 32; ++x) d = jmax (d, (double) std::abs (on.getPixelAt (x, y).getBrightness() - off.getPixelAt (x, y).getBrightness())); check (d > 0.2, "a switch is seen to move: " + String (d, 2));
+    }
+    {   // Every string moving, drawn at twice the size: the picture must keep up, and come to rest as it was.
+        Rig a; a.p.usePreset (across); a.run (0.1); Image i (Image::ARGB, 2200, 1020, true, SoftwareImageType()); auto draw = [&] { Graphics g (i); g.addTransform (AffineTransform::scale (2)); a.board->paint (g); }; a.board->mouseExit (a.event ({ -100, -100 }, false)); draw(); const auto still = i.createCopy();
+        auto apart2 = [&] { double d = 0; for (int y = 0; y < 1020; y += 3) for (int x = 0; x < 2200; x += 7) d = jmax (d, (double) std::abs (i.getPixelAt (x, y).getBrightness() - still.getPixelAt (x, y).getBrightness())); return d; };
+        double seen = 0; a.draw (place (0, 0.4f), place (19, 0.6f), 0.8); a.board->mouseExit (a.event ({ -100, -100 }, false)); double t = 0; int n = 0; for (; n < 20; ++n) { a.run (0.05); a.board->timerCallback(); const auto t0 = Time::getMillisecondCounterHiRes(); draw(); t += Time::getMillisecondCounterHiRes() - t0; if (n < 3) seen = jmax (seen, apart2()); }
+        check (seen > 0.05, "strings that ring are seen to move: " + String (seen, 2)); check (t / n < 16, "a moving picture takes " + String (t / n, 1) + " ms at twice the size"); a.run (20); a.board->timerCallback(); draw(); check (apart2() == 0, "and come to rest exactly as they were");
     }
     std::printf ("\n%d failure(s)\n", failures); return failures != 0;
 }
