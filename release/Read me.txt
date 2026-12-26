@@ -1,0 +1,19 @@
+PIANO SCRAPE
+A VST3 instrument for 64-bit Windows 10 or later.
+
+TO INSTALL
+1. Close your music program.
+2. Copy the "Piano Scrape.vst3" folder into this one, making it if it is not there:
+     %LOCALAPPDATA%\Programs\Common\VST3
+   (Paste that line into the address bar of File Explorer.)
+3. Start your music program. If the plugin is not listed, scan for plugins again.
+
+The manual is "Piano Scrape Manual.pdf", beside this file.
+
+TO BEGIN, hold the left mouse button on a thick string and draw along it for about a second. The speed of your hand is the sound.
+Then play some low keys: each repeats your stroke on its own string.
+
+LICENCE
+Copyright (C) 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3: see LICENSE.txt and NOTICE.txt.
+
+Not made or endorsed by the BBC.

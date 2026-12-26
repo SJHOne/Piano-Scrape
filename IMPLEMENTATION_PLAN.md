@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25. Steps 1 to 5 are built as version 0.3.0; Stephen tried it in Cubase: "Works very well." Step 6: it works with the Studio, and a take-off with its groans is waiting for Stephen's ear (`trial/`, 6 and 7). Then step 7.
+**Status:** approved by Stephen, 2026-12-25, and all seven steps are built as version 0.3.0. "Works very well" in Cubase. Its groans are in the Studio's take-off. The manual and the release zip are made; nothing is on GitHub yet, which waits for Stephen's word.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
