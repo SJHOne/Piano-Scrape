@@ -214,6 +214,7 @@ static const std::vector<Preset>& presets()
 {
     static const std::vector<Preset> all { { "Groan", {} }, { "Groan, pressed hard", { { "press", 10.0f } } },
         { "Groan, turned over", { { "over", 1.0f } } },
+        { "Thump", { { "tapespeed", -24.0f }, { "damping", 1.0f } } },
         { "Across the strings", { { "tapespeed", 0.0f }, { "tone", 0.0f }, { "echo", 0.0f }, { "plate", 0.0f } } },
         { "Raw scrape, sharp coin", { { "tapespeed", 0.0f }, { "edge", 10.0f }, { "tape", 0.0f }, { "tone", 0.0f }, { "echo", 0.0f }, { "plate", 0.0f } } } };
     return all;
