@@ -66,6 +66,8 @@ Checks at every step: engine tests, host tests, window tests, pluginval at stric
 
 **Checked in step 6**, with the Studio's own test (`rack_tests real`): loads in a slot, plays from the keyboard, is recorded by a machine, comes back when the project reopens; its WAV goes on the shelf and plays on a machine. Dragging by hand on to the Studio's window is not covered by a test. In the take-off, its six groans in place of the present ones come within 2.5 dB of the effect's octave balance, against 5.2 dB now, and follow its swelling equally well (`trial/compare_takeoff.py`).
 
+**The thump** (Stephen's find): the coin flicked down over all the strings in 0.06 s, with Tape Speed at -24 and Damping at 1, is the start of the take-off. Over its first 1.5 s it is 4.8 dB from the effect, where the Studio's drums were 8.9. With the plate's tail on a tape of its own, held up by a fader, 4.3, and the body follows the effect for four seconds. It is in the Studio's take-off. A Thump preset here is offered, not yet asked for.
+
 **Measured in step 1** (engine against the approved trials): ring 4.4 against 4.6 dB for trial 3, 3.5 against 3.5 for 4, 3.9 against 4.7 for 5. Octave balance within 1 dB up to 3.2 kHz, but 1.3 dB out in one octave of trial 4; within 1 dB above. Cost: under 1% of a core for one string, about 5% with all of them ringing.
 
 ## Risks
