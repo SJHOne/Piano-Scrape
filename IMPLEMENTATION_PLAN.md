@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25, for steps 1 and 2. Both are built as version 0.1.0 and pass every check; **waiting for Stephen's trial of the feel**. Steps 3 to 7 not started, though the treatment switches and four presets are already there · **Written:** 2026-12-25
+**Status:** approved by Stephen, 2026-12-25. Steps 1 to 4 are built as version 0.2.0 and pass every check. Stephen tried steps 1 and 2: "that sounds really good. please continue". Next is step 5, which begins with a still picture for approval.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
@@ -59,6 +59,8 @@ Each is finished and checked before the next.
 7. **Manual and release,** as for the other two.
 
 Checks at every step: engine tests, host tests, window tests, pluginval at strictness 10, processor cost measured.
+
+**As built in steps 3 and 4:** the last stroke and eight kept ones, saved in the song exactly. A stroke keeps its presses as differences from the Press knob. Turning over reverses the strings alone; tape, echo and plate follow it as usual, and the last faint 2% of ringing is left out so that keys answer at once. That is worked out beforehand for each string, in the background; in an export the program waits for it instead. Turn Over does not act while drawing. With Vary at 0, two exports are identical and block size changes nothing. The coin's three controls can be automated. Not tested by a person yet: dragging the WAV out of the window, and keys in Cubase.
 
 **Measured in step 1** (engine against the approved trials): ring 4.4 against 4.6 dB for trial 3, 3.5 against 3.5 for 4, 3.9 against 4.7 for 5. Octave balance within 1 dB up to 3.2 kHz, but 1.3 dB out in one octave of trial 4; within 1 dB above. Cost: under 1% of a core for one string, about 5% with all of them ringing.
 

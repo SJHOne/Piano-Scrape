@@ -25,6 +25,7 @@ class Tape
 {
 public:
     void prepare (double r) { rate = r; push.at (2500, r); line.assign (4096, 0); at = 0; phase = 0; was = 0; first.y = 0; second.clear(); push.y = 0; set (0.6, 5200); }
+    void begin() { phase = 0; }
     void set (double d, double top) { drive = d; first.at (top * 0.55, rate); second.low (top, rate); }
     double next (double x)
     {

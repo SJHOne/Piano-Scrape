@@ -2,10 +2,14 @@
 
 The bass strings of a piano frame, scraped with a coin: the raw material for groaning, wheezing machinery. Draw the coin along a string for a groan that follows the speed of your hand, or across the strings to set them ringing. No recordings are used: every sound is calculated.
 
-An early version, for trying the feel. The plan is `IMPLEMENTATION_PLAN.md`.
+An early version, with plain drawing. The plan is `IMPLEMENTATION_PLAN.md`.
 
 - **Hold the left button and draw.** The coin stays in its string's groove until you are well over towards the next. The wheel presses harder.
 - **Tape speed** makes the scrape sound taped and slowed, while you play it. **Tape, Tone, Echo and Plate** are switches; all off, with Tape speed at 0, is the raw scrape.
+
+- **Strokes:** the last one is kept. Drag its picture on to a number to keep it for good, in the song. Keys play the chosen stroke, each on its own string from A at note 21 up to E at note 40; other octaves fold on to these. **Vary** makes each repeat a little different.
+- **Turn over** plays strokes backwards. **Drag as WAV** takes the chosen stroke to a folder or a track; files are kept in Documents, Piano Scrape.
+- **Automation:** Coin Down, Coin String and Coin Place record your hand in the song.
 
 ## Code
 - `dsp/` the strings and treatments, plain C++17, no JUCE · `plugin/` JUCE 9 plugin and window

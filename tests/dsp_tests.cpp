@@ -1,5 +1,5 @@
 // The engine's promises, measured.
-#include "Engine.h"
+#include "Stroke.h"
 #include <cstdio>
 #include <functional>
 #include <xmmintrin.h>
@@ -56,6 +56,15 @@ int main()
         const auto y = run (1, raw, steady (0.6, 7), 48000, 1 / 60.0); std::vector<double> e; for (double v : y) e.push_back (v * v); double buzz = at (e, 60, 0.2, 0.8), mean = 0; for (size_t i = 9600; i < 38400; ++i) mean += e[i] / 28800; check (buzz < 0.35 * mean, "no buzz from the mouse's steps", buzz / mean);
     }
     { auto a = run (2, all, steady (0.7, 3)), b = run (2, all, steady (0.7, 3)); check (a == b, "two goes at one stroke are identical"); Engine e; e.prepare (48000); run (2, all, steady (0.9, 12), 48000, 0.008, &e); e.reset(); check (run (2, all, steady (0.7, 3), 48000, 0.008, &e) == a, "and so after a reset"); }
+    {   // Strokes that are kept.
+        const auto k = Stroke::drawn (1.3, 620, 7, 7); const auto a = rendered (k, all, 0, 0, false, 48000), b = rendered (k, all, 0, 0, false, 48000), o = rendered (k, all, 0, 0, true, 48000); std::vector<double> A (a.begin(), a.end()), O (o.begin(), o.end());
+        check (a == b, "a kept stroke gives the same sound twice, seconds", (double) a.size() / 48000); const auto most = [] (const std::vector<double>& y) { double m = 0; for (double t = 0; t + 0.3 < (double) y.size() / 48000; t += 0.1) m = std::max (m, rms (y, t, t + 0.3)); return m; };
+        check (most (A) > 0.05 && std::abs (dB (most (O) / most (A))) < 2, "and is as loud turned over, dB", dB (most (O) / most (A))); double starts = 0; while (starts < 3 && rms (O, starts, starts + 0.05) < most (O) / 10) starts += 0.05; check (starts < 1.2, "and turned over it starts soon enough, seconds", starts);
+        // Turned over, the ringing comes before the scrape and it stops dead.
+        const auto s = Stroke::drawn (0.6, 620, 2, 12); Settings open = raw; open.damping = 0.15; Engine e; const auto f = rendered (s, open, 0, 0, false, 48000), r = rendered (s, open, 0, 0, true, 48000); std::vector<double> F (f.begin(), f.end()), R (r.begin(), r.end());
+        const auto middle = [] (const std::vector<double>& y) { double t = 0, w = 0; for (size_t i = 0; i < y.size(); ++i) { t += y[i] * y[i] * (double) i; w += y[i] * y[i]; } return t / w / (double) y.size(); }; check (middle (F) < 0.5 && middle (R) > middle (F) + 0.1, "turned over, it swells to its start", middle (R) - middle (F));
+        const auto up = rendered (k, raw, 12, 0, false, 48000); check (up != a && ! up.empty(), "it can be played on another string", (double) up.size() / 48000);
+    }
     {   // Anything a hand can do, with everything changing.
         Random r; Engine e; for (double rate : { 44100.0, 192000.0 }) { e.prepare (rate); double most = 0; bool good = true; Settings s; Hand h; for (int i = 0; i < 480000; ++i) { if (i % 200 == 0) { h.down = r.even() > 0.15; h.across = r.even() * 25 - 3; h.along = r.even() * 1.4 - 0.2; h.press = r.even(); s.size = std::pow (2, -2 * r.even()); s.damping = 3 * r.even(); s.edge = r.even(); s.tape = r.even(); s.output = 2; } if (i % 200 == 0) e.move (h); const double y = e.next (s); good = good && std::isfinite (y); most = std::max (most, std::abs (y)); } check (good && most <= 1, "a mad hand stays in bounds, peak", most); }
     }
