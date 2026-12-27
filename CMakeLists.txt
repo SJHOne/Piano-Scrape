@@ -37,7 +37,7 @@ if(SCRAPE_BUILD_PLUGIN)
   # The codes identify the plugin inside saved songs. Never change them.
   juce_add_plugin(PianoScrape
     PRODUCT_NAME "Piano Scrape"
-    COMPANY_NAME "Piano Scrape Project"
+    COMPANY_NAME "Radiophonic Instruments"     # shared by all of them, so that hosts can list them together
     BUNDLE_ID "local.pianoscrape.plugin"
     PLUGIN_MANUFACTURER_CODE Hpsc
     PLUGIN_CODE Psc1
