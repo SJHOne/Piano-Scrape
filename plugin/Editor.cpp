@@ -140,7 +140,7 @@ void About::paint (Graphics& g)
     line ("Piano Scrape", 40, art::face (27, true), art::ink); line ("Version " JucePlugin_VersionString, 20, art::face (11.5f), pencil); r.removeFromTop (18);
     line ("Dedicated to", 20, art::face (13, false, true), pencil); line ("Brian Hodgson", 34, art::face (22, true), red); r.removeFromTop (12);
     { const auto whole = r; r = r.reduced (36, 0); line (String::fromUTF8 (quote), 84, art::face (15.5f, false, true), art::ink); r = whole.withTop (r.getY() + 10); }
-    line (String::fromUTF8 ("Copyright \xc2\xa9 2026 Stephen Hobley. Free software, with no warranty, under the GNU Affero General Public License, version 3. An independent project, not made or endorsed by the BBC."), 48, art::face (10.5f), pencil);
+    line (String::fromUTF8 ("Copyright \xc2\xa9 2026 Stephen Hobley.\nFree software, with no warranty, under the GNU Affero General Public License, version 3.\nAn independent project, not made or endorsed by the BBC."), 48, art::face (10.5f), pencil);
 }
 
 File ScrapeEditor::manualFor (const File& program)
