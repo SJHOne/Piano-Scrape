@@ -1,6 +1,6 @@
 # Piano Scrape VST3: implementation plan
 
-**Status:** approved by Stephen, 2026-12-25, and all seven steps were built as version 0.3.0; 0.4.0 adds Help (the PDF, inside the plugin) and About, with the dedication and quote that Stephen gave. "Works very well" in Cubase. Its groans are in the Studio's take-off. It is on GitHub as a private repository, SJHOne/Piano-Scrape, with a draft release v0.4.0 that Stephen publishes.
+**Status:** approved by Stephen, 2026-12-25, and all seven steps were built as version 0.3.0; 0.4.0 adds Help (the PDF, inside the plugin) and About, with the dedication and quote that Stephen gave. "Works very well" in Cubase. Its groans are in the Studio's take-off. It is on GitHub as SJHOne/Piano-Scrape, public since 2026-12-27 with 0.4.2.
 **Idea and measurements:** `E:\Claude\Ideas\piano-scrape-vst3.md`
 
 ## Aim
